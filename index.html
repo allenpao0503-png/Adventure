@@ -111,6 +111,8 @@ body.story #hud,body.story #touch,body.story #bossHud{display:none!important}
 #story.talk #skip{top:auto;bottom:max(10px,env(safe-area-inset-bottom))}
 body.talking #touch{display:none!important}
 @media(max-height:500px){#story.talk #dialog{top:64px}}
+#kidBtn[aria-pressed="false"]{filter:grayscale(.65) brightness(.95)}
+#kidBtn[aria-pressed="true"]{box-shadow:0 0 0 3px #fff,0 0 18px #7ff6ff}
 body.app{user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
 body.app #fullBtn{display:none!important}
 </style>
@@ -157,6 +159,7 @@ body.app #fullBtn{display:none!important}
   <button id="start" class="primary">開始冒險 ✨</button>
   <button id="storyBtn" class="primary" type="button">📖 故事</button>
   <button id="homeBtn" class="primary" type="button" style="display:none">🏠 回首頁</button>
+  <button id="kidBtn" class="primary" type="button" aria-pressed="false">🛡️ 無敵模式：關</button>
   <small id="aiNote">角色配音由 VoAI 以 AI 生成</small>
   <button id="gmMenuBtn" class="primary" type="button">🛠 主控面板</button>
 </div></div>
@@ -1366,9 +1369,17 @@ function afterBoss(){
     });
   }
 }
+// 無敵模式（給小小朋友玩）：不扣愛心、不會失敗；設定會記住
+let kidMode=false;
+try{kidMode=localStorage.getItem('qing-kid')==='1';}catch(e){}
+function setKid(on){
+  kidMode=on;try{localStorage.setItem('qing-kid',on?'1':'0');}catch(e){}
+  $('kidBtn').textContent='🛡️ 無敵模式：'+(on?'開':'關');$('kidBtn').setAttribute('aria-pressed',on);updateHud();
+}
 // 傷害判定；有護盾或衝刺時不扣血
 function hit(){
   if($('gmGod').checked||state!=='play'||invuln>0||dashT>0)return;
+  if(kidMode){invuln=90;play('P06');burst(player.x+50,player.y+60,'#7ff6ff',20);return;} // 無敵：泡泡彈開
   if(shield>0){invuln=30;play('P06');burst(player.x+50,player.y+60,'#6df6ff',20);return;} // 護盾彈開
   hp--;invuln=100;play('P12');
   if(gems>=4)play('P15',.2);
@@ -1572,7 +1583,7 @@ function updateHud(){
   document.querySelector('[data-act=dash]').classList.toggle('cool',dashCD>0);
   const prog=bossStarted?'':`　${Math.floor(dist/BOSS_AT*100)}%`;
   setText('level',ult?'🐉 終極決戰・煉獄魔龍・赫卡德':`${icons[stage]} 第${nums[stage]}關・${stages[stage].name}${prog}`);
-  setText('hp','❤️'.repeat(Math.max(0,hp))+'🖤'.repeat(Math.max(0,maxHp()-Math.max(0,hp))));
+  setText('hp','❤️'.repeat(Math.max(0,hp))+'🖤'.repeat(Math.max(0,maxHp()-Math.max(0,hp)))+(kidMode?' 🛡️無敵':''));
   setText('score',`⭐ ${score}　💎 ${gems}　🪙 ${coins}`);
   document.querySelector('[data-act=ultimate]').classList.toggle('ready',ultReady);
   setText('power',ultReady?'⭐ 大招就緒！':shield>0?`🛡️ 護盾 ${Math.ceil(shield/60)} 秒`:dashCD>0?`💨 衝刺冷卻 ${Math.ceil(dashCD/60)} 秒`:'✨ 魔法：普通');
@@ -1989,6 +2000,8 @@ function loop(now){
   voiceTick();musicTick();loopTick();draw();
   requestAnimationFrame(loop);
 }
+$('kidBtn').onclick=e=>{e.currentTarget.blur();ensureAudio();setKid(!kidMode);play('U01');};
+setKid(kidMode);
 requestAnimationFrame(loop);
 // ===== 手機 App 模式 =====
 document.body.classList.add('app');touchMode();

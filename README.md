@@ -5,6 +5,7 @@
 ## 遊玩方式
 - **網頁／iPhone／iPad**：開啟 https://allenpao0503-png.github.io/Adventure/ 。iPhone、iPad 用 Safari 開啟後，按「分享」→「加入主畫面」。
 - **Android**：下載 `qing-adventure.apk` 安裝。
+- **無敵模式**（給小小朋友玩）：首頁按「🛡️ 無敵模式」開啟，不扣愛心、不會失敗。
 - 老師功能：在首頁 3 秒內連點遊戲標題 5 下，開啟主控面板。角色配音由 VoAI 以 AI 生成。
 
 ## 版權
